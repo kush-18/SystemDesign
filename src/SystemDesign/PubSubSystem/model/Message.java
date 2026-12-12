@@ -1,30 +1,22 @@
 package SystemDesign.PubSubSystem.model;
 
 public class Message {
-    private  final String payload;
-    private  final String topicName;
-    private  final long timeStamp;
+    private final String topicName;
+    private final String payload;
+    private final long timestamp;
 
-    public Message(String payload, String topicName, long timeStamp) {
-        this.payload = payload;
+    public Message(String topicName, String payload) {
         this.topicName = topicName;
-        this.timeStamp = System.currentTimeMillis();
+        this.payload = payload;
+        this.timestamp = System.currentTimeMillis();
     }
 
-    public String getPayload() {
-        return payload;
-    }
-
-    public String getTopicName() {
-        return topicName;
-    }
-
-    public long getTimeStamp() {
-        return timeStamp;
-    }
+    public String getTopicName() { return topicName; }
+    public String getPayload()   { return payload; }
+    public long getTimestamp()   { return timestamp; }
 
     @Override
     public String toString() {
-        return "[ " + topicName + "] " + payload + " @ " + timeStamp;
+        return "[" + topicName + "] " + payload + " @" + timestamp;
     }
 }

@@ -9,7 +9,7 @@ public class Topic {
     private final String name;
     private final List<Subscriber> subscribers;
 
-    public Topic(String name, List<Subscriber> subscribers) {
+    public Topic(String name) {
         this.name = name;
         this.subscribers = new CopyOnWriteArrayList<>();
     }
@@ -17,25 +17,28 @@ public class Topic {
     public String getName() {
         return name;
     }
+
     public synchronized void subscribe(Subscriber subscriber) {
-        if(!subscribers.contains(subscriber)) {
+        if (!subscribers.contains(subscriber)) {
             subscribers.add(subscriber);
-            System.out.println("  [ Topic: " + name  +" ] Subscribed" + subscriber);
-        }
-    }
-    public synchronized void unSubscribe(Subscriber subscriber) {
-        if(subscribers.contains(subscriber)) {
-            subscribers.remove(subscriber);
-            System.out.println("  [ Topic: " + name  +" ] UnSubscribed" + subscriber);
+            System.out.println("  [Topic:" + name + "] Subscribed: " + subscriber);
         }
     }
 
-    public void notifyUsers(Message message) {
-        for(Subscriber subscriber : subscribers) {
+    public synchronized void unsubscribe(Subscriber subscriber) {
+        subscribers.remove(subscriber);
+        System.out.println("  [Topic:" + name + "] Unsubscribed: " + subscriber);
+    }
+
+    // Called by broker — iterates the snapshot safely even if
+    // a subscriber unsubscribes concurrently
+    public void notifySubscribers(Message message) {
+        for (Subscriber subscriber : subscribers) {          // safe snapshot iteration
             try {
                 subscriber.onMessage(message);
             } catch (Exception e) {
-                System.out.println("Error notifying the subscriber" + e.getMessage());
+                // One bad subscriber must NOT break delivery to others
+                System.err.println("  [Topic:" + name + "] Error notifying subscriber: " + e.getMessage());
             }
         }
     }
@@ -43,6 +46,4 @@ public class Topic {
     public int subscriberCount() {
         return subscribers.size();
     }
-
 }
-
