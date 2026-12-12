@@ -1,0 +1,14 @@
+package SystemDesign.ParkingLotSystemDesign.model;
+
+import SystemDesign.ParkingLotSystemDesign.enums.GateType;
+
+public abstract class Gate {
+    protected final String id;
+    public abstract GateType getType();
+    public Gate(String id) {
+        this.id = id;
+    }
+    public String getId() {
+        return id;
+    }
+}
